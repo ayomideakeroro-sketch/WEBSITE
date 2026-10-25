@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Federal Case Operations | Coding Learning Briefing</title>
+
+    
+    <style>
+        :root {
+            --ink: #121b22;
+            --navy: #101820;
+            --navy-2: #1d2b34;
+            --paper: #dfe3e7;
+            --paper-2: #c7ced5;
+            --panel: #f7f9fb;
+            --panel-alt: #edf1f4;
+            --line: #b9c2ca;
+            --signal: #b81d2d;
+            --signal-soft: #e3bcc3;
+            --green: #5d6f7c;
+            --green-soft: #dfe8ec;
+            --muted: #526574;
+            --shadow: rgba(10, 16, 20, 0.12);
+            --shadow-strong: rgba(10, 16, 20, 0.2);
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { margin: 0; color: var(--ink); background: linear-gradient(180deg, var(--paper) 0%, #d2d8dd 100%); font-family: "Trebuchet MS", Verdana, sans-serif; }
+        body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .16; background-image: radial-gradient(#8d9aa3 0.8px, transparent 0.8px); background-size: 18px 18px; }
+        body::after { content: ""; position: fixed; inset: -20% -10% auto auto; width: 420px; height: 420px; background: radial-gradient(circle, rgba(184, 29, 45, 0.18), transparent 60%); pointer-events: none; filter: blur(18px); animation: floatGlow 9s ease-in-out infinite alternate; }
+        @keyframes floatGlow {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(-18px, 18px) scale(1.1); }
+        }
+        .spark-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+        .spark { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: rgba(214, 90, 58, 0.7); box-shadow: 0 0 12px rgba(214, 90, 58, 0.8); animation: twinkle 3s ease-in-out infinite; }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.7); }
+            50% { opacity: 1; transform: scale(1.3); }
+        }
+        header { color: white; background: linear-gradient(135deg, #0d151c 0%, var(--navy) 45%, #1a2a32 100%); border-bottom: 5px solid var(--signal); padding: 22px 5vw 18px; position: relative; z-index: 1; box-shadow: 0 10px 30px rgba(10, 16, 20, 0.12); }
+        .masthead, nav, main, footer { max-width: 1240px; margin: auto; }
+        .masthead { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+        .agency-mark { display: flex; align-items: center; gap: 14px; letter-spacing: .08em; }
+        .seal { width: 50px; height: 50px; border: 2px solid #d9bc70; border-radius: 50%; display: grid; place-items: center; color: #d9bc70; font-size: 12px; font-weight: bold; box-shadow: 0 0 0 4px rgba(217,188,112,0.12); }
+        .agency-mark strong { display: block; font-size: 19px; }
+        .agency-mark small { color: #b7c6c8; letter-spacing: .16em; }
+        .classification { color: #f0ca78; font: bold 11px Consolas, monospace; letter-spacing: .15em; }
+        .profile-area { display: flex; align-items: center; gap: 12px; }
+        .profile-chip { display: none; align-items: center; gap: 9px; color: #d7e0df; font-size: 12px; }
+        .profile-avatar { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid #d9bc70; border-radius: 50%; color: #f0ca78; font-weight: bold; }
+        .profile-button { border: 1px solid rgba(255,255,255,0.5); background: transparent; color: #edf3f7; padding: 9px 12px; cursor: pointer; font: bold 11px Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; transition: all .25s ease; }
+        .profile-button:hover { background: var(--signal); color: white; transform: translateY(-1px); }
+        .profile-modal { display: none; position: fixed; inset: 0; z-index: 20; place-items: center; padding: 20px; background: rgba(16, 43, 58, .72); }
+        .profile-modal.is-open { display: grid; }
+        .profile-card { width: min(100%, 430px); background: var(--panel); border: 1px solid var(--line); border-top: 6px solid var(--signal); box-shadow: 12px 12px 0 rgba(16, 43, 58, .28); padding: 25px; }
+        .profile-card h2 { color: var(--navy); margin-bottom: 7px; }
+        .profile-card p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+        .profile-form { display: grid; gap: 10px; margin-top: 18px; }
+        .profile-form label { color: var(--navy); font-size: 12px; font-weight: bold; letter-spacing: .06em; text-transform: uppercase; }
+        .profile-form input { border: 1px solid var(--line); padding: 12px; font: inherit; }
+        .profile-form input:focus { outline: 2px solid var(--signal); border-color: var(--signal); }
+        .profile-form .action { margin-top: 5px; }
+        .profile-message { min-height: 20px; color: var(--signal) !important; font-weight: bold; }
+        .profile-switch { display: block; margin-top: 14px; color: var(--navy); background: transparent; border: 0; cursor: pointer; font: inherit; text-decoration: underline; }
+        .profile-close { float: right; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 22px; line-height: 1; }
+        nav { display: flex; align-items: center; gap: 28px; padding: 16px 5vw; position: relative; z-index: 1; }
+        nav a { color: var(--navy); text-decoration: none; font-weight: bold; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; transition: color .2s ease, transform .2s ease; }
+        nav a:hover, nav a.active { color: var(--signal); transform: translateY(-2px); }
+        .nav-status { margin-left: auto; color: var(--green); font: bold 12px Consolas, monospace; }
+        .page-shell {
+            max-width: 1420px;
+            margin: 0 auto;
+            padding: 0 20px 30px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 26px;
+            position: relative;
+            z-index: 1;
+        }
+        .page-main { min-width: 0; }
+        .profile-sidebar {
+            position: sticky;
+            top: 0;
+            align-self: start;
+            padding: 0;
+            width: 34px;
+            transition: width .25s ease;
+            display: grid;
+            justify-items: end;
+            margin: 0;
+            gap: 0;
+            z-index: 3;
+        }
+        .profile-sidebar:not(.is-collapsed) { width: 290px; }
+        .sidebar-panel { display: none; gap: 16px; }
+        .profile-sidebar:not(.is-collapsed) .sidebar-panel { display: grid; }
+        .sidebar-options-toggle {
+            position: sticky;
+            top: 0;
+            display: grid;
+            place-items: center;
+            width: 24px;
+            height: 24px;
+            margin: 0;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            box-shadow: none;
+            cursor: pointer;
+            transition: transform .2s ease, opacity .2s ease;
+            padding: 0;
+            z-index: 2;
+            right: 0;
+            opacity: 1;
+        }
+        .sidebar-options-toggle:hover { transform: translateY(-1px); opacity: 1; }
+        .dot-menu { display: inline-flex; flex-direction: column; gap: 3px; }
+        .dot-menu span { width: 4px; height: 4px; border-radius: 50%; background: #ffffff; }
+        .profile-sidebar:not(.is-collapsed) .sidebar-options-toggle { margin-bottom: 4px; }
+        .profile-photo-input { display: grid; gap: 8px; }
+        .profile-photo-input small { color: var(--muted); font-size: 11px; }
+        .profile-photo-input input { padding: 8px; }
+        .profile-avatar.has-photo, .sidebar-avatar.has-photo {
+            background-size: cover;
+            background-position: center;
+            color: transparent;
+        }
+        .sidebar-card {
+            background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(248,246,242,0.88));
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: 0 12px 26px rgba(16, 43, 58, 0.08);
+            backdrop-filter: blur(6px);
+        }
+        .profile-summary {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, #0f171d 0%, #1b2f3a 100%);
+            color: white;
+            border-color: transparent;
+        }
+        .sidebar-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(184, 29, 45, 0.18);
+            border: 1px solid rgba(184, 29, 45, 0.6);
+            display: grid;
+            place-items: center;
+            font-weight: bold;
+            color: #d9e2e8;
+            font-size: 20px;
+        }
+        .sidebar-label {
+            margin: 0;
+            font: bold 10px Consolas, monospace;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.7);
+        }
+        .profile-summary h3 {
+            margin: 4px 0 0;
+            font-size: 22px;
+            color: white;
+        }
+        .sidebar-heading {
+            margin: 0 0 12px;
+            color: var(--navy);
+            font: bold 12px Consolas, monospace;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+        .sidebar-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 12px;
+        }
+        .sidebar-list li {
+            display: grid;
+            grid-template-columns: 48px 1fr;
+            gap: 10px;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 12px;
+        }
+        .sidebar-list li:last-child { border-bottom: 0; }
+        .sidebar-list time {
+            display: inline-block;
+            padding: 6px 7px;
+            border-radius: 999px;
+            background: rgba(214, 90, 58, 0.12);
+            color: var(--signal);
+            font: bold 10px Consolas, monospace;
+            text-align: center;
+        }
+        .sidebar-list strong {
+            display: block;
+            color: var(--navy);
+            font-size: 13px;
+        }
+        .mini-stat {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .mini-stat div {
+            background: rgba(61, 128, 102, 0.08);
+            padding: 10px 8px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .mini-stat strong {
+            display: block;
+            font-size: 18px;
+            color: var(--navy);
+        }
+        .mini-stat span {
+            font-size: 10px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        main { padding: 24px 5vw 56px; position: relative; z-index: 1; }
+        .briefing { display: grid; grid-template-columns: 1.5fr 1fr; gap: 28px; align-items: end; margin-bottom: 30px; }
+        .eyebrow { color: var(--signal); font: bold 12px Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }
+        h1, h2, h3 { font-family: Georgia, serif; }
+        h1 { font-size: clamp(34px, 5vw, 66px); line-height: .98; margin: 12px 0 18px; max-width: 680px; }
+        .animated-title { display: inline-block; }
+        .animated-word {
+            display: inline-block;
+            animation: colorShift 2.8s ease-in-out infinite alternate, floatWord 2.2s ease-in-out infinite alternate;
+            text-shadow: 0 0 12px rgba(214, 90, 58, 0.18);
+        }
+        .word-1 { animation-delay: 0s; }
+        .word-2 { animation-delay: 0.2s; }
+        .word-3 { animation-delay: 0.4s; }
+        .word-4 { animation-delay: 0.6s; }
+        .word-5 { animation-delay: 0.8s; }
+        .word-6 { animation-delay: 1s; }
+        @keyframes colorShift {
+            0% { color: #1b5e8c; }
+            25% { color: #d65a3a; }
+            50% { color: #3d8066; }
+            75% { color: #d9bc70; }
+            100% { color: #102b3a; }
+        }
+        @keyframes floatWord {
+            0% { transform: translateY(0) rotate(0deg) scale(1); }
+            50% { transform: translateY(-10px) rotate(1.5deg) scale(1.04); }
+            100% { transform: translateY(8px) rotate(-1.5deg) scale(0.98); }
+        }
+        .briefing p { max-width: 600px; color: var(--muted); line-height: 1.7; }
+        .brief-box { background: linear-gradient(135deg, #101820 0%, #1b2b34 100%); color: white; padding: 23px; border-left: 7px solid var(--signal); box-shadow: 12px 12px 0 rgba(10, 16, 20, 0.08); border-radius: 0 12px 12px 0; }
+        .brief-box p { color: #d7e0df; margin-bottom: 0; font-size: 14px; }
+        .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 30px; }
+        .metric, .panel { background: var(--panel); border: 1px solid var(--line); box-shadow: 0 10px 24px var(--shadow); }
+        .metric { padding: 17px; border-top: 3px solid var(--signal); border-radius: 12px; transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+        .metric:hover, .panel:hover { transform: translateY(-4px) rotateX(2deg); box-shadow: 0 16px 28px var(--shadow-strong); border-color: rgba(214, 90, 58, 0.3); }
+        .metric strong { display: block; font: bold 27px Georgia, serif; margin: 7px 0; }
+        .metric span { color: var(--muted); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+        .workspace { display: grid; grid-template-columns: minmax(0, 2fr) minmax(270px, 1fr); gap: 22px; }
+        article, aside { min-width: 0; }
+        .panel { padding: 24px; margin-bottom: 22px; border-radius: 16px; transition: transform .25s ease, box-shadow .25s ease; }
+        .panel-heading { display: flex; justify-content: space-between; align-items: start; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 15px; margin-bottom: 18px; }
+        h2 { margin: 0; font-size: 26px; }
+        h3 { margin: 0 0 8px; font-size: 19px; }
+        .case-id { color: var(--signal); font: bold 12px Consolas, monospace; }
+        .uses { list-style: none; padding: 0; margin: 20px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .uses li { border-left: 3px solid var(--green); background: linear-gradient(180deg, var(--panel-alt) 0%, #f2f5f1 100%); padding: 14px; font-size: 14px; line-height: 1.45; border-radius: 8px; }
+        .tag-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0; list-style: none; }
+        .tag-list li { padding: 12px; border: 1px solid var(--line); font-size: 13px; border-radius: 10px; background: linear-gradient(180deg, #ffffff 0%, #f9f8f4 100%); }
+        .tag-list b { display: block; color: var(--navy); margin-bottom: 5px; }
+        .status-line { display: flex; align-items: center; gap: 10px; color: var(--green); font: bold 12px Consolas, monospace; }
+        .dot { width: 9px; height: 9px; background: var(--green); border-radius: 50%; box-shadow: 0 0 0 5px rgba(61, 128, 102, 0.12); }
+        .activity { border-left: 1px solid var(--line); padding-left: 18px; margin: 0; list-style: none; }
+        .activity li { position: relative; padding: 0 0 18px; font-size: 13px; line-height: 1.45; }
+        .activity li::before { content: ""; width: 7px; height: 7px; background: var(--signal); position: absolute; left: -22px; top: 5px; border-radius: 50%; }
+        .activity time { display: block; color: var(--muted); font: 11px Consolas, monospace; margin-top: 4px; }
+        .action { width: 100%; background: linear-gradient(135deg, var(--signal) 0%, #8d1624 100%); color: white; border: 0; padding: 13px; cursor: pointer; font-weight: bold; letter-spacing: .07em; text-transform: uppercase; border-radius: 10px; transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+        .action:hover { background: linear-gradient(135deg, #111820 0%, #1c2e38 100%); transform: translateY(-1px) scale(1.01); box-shadow: 0 10px 18px rgba(10, 16, 20, 0.15); }
+        .action:active, .quick-question:active, .profile-button:active { transform: scale(.98); }
+        .semantic-highlight { outline: 3px dashed #d65a3a; outline-offset: 5px; }
+        .assistant-panel { border-left: 7px solid var(--green); background: linear-gradient(180deg, #ffffff 0%, #f3f7f3 100%); }
+        .assistant-intro { color: var(--muted); line-height: 1.55; margin-top: 0; }
+        .assistant-messages { background: linear-gradient(180deg, #f2f5f2 0%, #eef1ec 100%); border: 1px solid var(--line); max-height: 240px; overflow-y: auto; padding: 14px; border-radius: 12px; }
+        .assistant-message { margin: 0 0 12px; font-size: 13px; line-height: 1.5; }
+        .assistant-message:last-child { margin-bottom: 0; }
+        .assistant-message strong { color: var(--navy); }
+        .assistant-form { display: flex; gap: 8px; margin-top: 12px; }
+        .assistant-form input { flex: 1; min-width: 0; border: 1px solid var(--line); padding: 12px; font: inherit; border-radius: 10px; }
+        .assistant-form input:focus { outline: 2px solid var(--signal); border-color: var(--signal); }
+        .assistant-form .action { width: auto; margin-top: 0; white-space: nowrap; }
+        .quick-questions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .quick-question { border: 1px solid var(--navy); background: transparent; color: var(--navy); cursor: pointer; padding: 8px 10px; font-size: 12px; border-radius: 999px; transition: all .2s ease; }
+        .quick-question:hover { background: var(--navy); color: white; }
+        footer { border-top: 1px solid var(--line); padding: 18px 5vw; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 12px; position: relative; z-index: 1; }
+        @media (max-width: 760px) { .masthead, nav, footer { align-items: flex-start; flex-wrap: wrap; } .classification, .nav-status { margin-left: 0; } nav { gap: 15px; } .briefing, .workspace { grid-template-columns: 1fr; } .metrics { grid-template-columns: 1fr 1fr; } .uses, .tag-list { grid-template-columns: 1fr; } }
+    </style>
+
+
+</head>
+<body>
+    <div class="page-shell">
+        <div class="page-main">
+            <header>
+                <div class="masthead">
+                    <div class="agency-mark"><span class="seal">HCJ</span><div><strong>HTML,CSS,JAVASCRIPT</strong><small>BUILD STRONG FOUNDATION ON CODING</small></div></div>
+                    <div class="profile-area">
+                        <div class="profile-chip" id="profileChip"><span class="profile-avatar" id="profileAvatar">?</span><span id="profileName">Guest</span></div>
+                        <button class="profile-button" id="profileButton" type="button">Sign in</button>
+                        <div class="classification">TRAINING FILE // PUBLIC VIEW</div>
+                    </div>
+                </div>
+            </header>
+            <nav aria-label="Primary navigation">
+                <a class="active" href="#briefing">Briefing</a>
+                <a href="#evidence">Learning Map</a>
+                <a href="#activity">Study Log</a>
+                <a href="holidaywork(classwork_assignments).html">Classwork Lab</a>
+                <a href="holidaywork(extra).html">Extra Desk</a>
+                <span class="nav-status"><span class="dot"></span> SYSTEM ONLINE</span>
+            </nav>
+            <main>
+                <section class="briefing" id="briefing">
+                    <div>
+                        <div class="eyebrow">Coding fundamentals / 01</div>
+                        <h1 class="animated-title">
+                            <span class="animated-word word-1">Learn</span>
+                            <span class="animated-word word-2">the</span>
+                            <span class="animated-word word-3">code.</span><br>
+                            <span class="animated-word word-4">Build</span>
+                            <span class="animated-word word-5">the</span>
+                            <span class="animated-word word-6">future.</span>
+                        </h1>
+                        <p>Learning to code starts with curiosity, practice, and clear thinking. This training file shows how to build strong programming habits one skill at a time.</p>
+                    </div>
+                    <div class="brief-box"><div class="eyebrow">Instructor note</div><p>Good programmers break large problems into smaller steps, test their ideas, learn from errors, and keep improving their code through practice.</p></div>
+                </section>
+                <section class="metrics" aria-label="Case metrics">
+                    <div class="metric"><span>Learning status</span><strong>OPEN</strong><span>Practice session active</span></div>
+                    <div class="metric"><span>Core skills</span><strong>08</strong><span>Learning steps mapped</span></div>
+                    <div class="metric"><span>Progress</span><strong>94%</strong><span>Study confidence</span></div>
+                    <div class="metric"><span>Course file</span><strong>SC-026</strong><span>Coding division</span></div>
+                </section>
+                <div class="workspace">
+                    <article id="evidence">
+                        <section class="panel">
+                            <div class="panel-heading"><div><div class="case-id">FILE SC-026 / PRIMARY BRIEF</div><h2>How to learn coding</h2></div><div class="status-line"><span class="dot"></span> VERIFIED</div></div>
+                            <p>Coding is a practical skill. Start with a language such as HTML, CSS, or JavaScript, understand the basics, and use small projects to turn each new idea into working software.</p>
+                            <ol class="uses"><li>Start with the basics: variables, conditions, loops, and functions.</li><li>Practice regularly by writing small programs and web pages.</li><li>Read error messages carefully and use them to improve your code.</li><li>Build projects that interest you and explain what you have learned.</li></ol>
+                        </section>
+                        <section class="panel">
+                            <div class="panel-heading"><div><div class="case-id">REFERENCE TABLE / SKILL IDENTIFICATION</div><h2>Core coding skills</h2></div></div>
+                            <ul class="tag-list">
+                                <li><b>HTML</b>Builds the structure of a web page.</li><li><b>CSS</b>Controls colors, spacing, and visual design.</li><li><b>JavaScript</b>Adds logic and interactivity.</li><li><b>Variables</b>Store information for a program to use.</li><li><b>Functions</b>Group reusable instructions together.</li><li><b>Loops</b>Repeat actions efficiently.</li><li><b>Debugging</b>Finds and fixes problems in code.</li><li><b>Projects</b>Turn lessons into useful working websites.</li>
+                            </ul>
+                        </section>
+                    </article>
+                    <aside id="activity">
+                        <section class="panel"><div class="panel-heading"><div><div class="case-id">STUDY FEED</div><h2>Study log</h2></div></div><ul class="activity"><li>HTML fundamentals reviewed<time>09:14:22 / COMPLETE</time></li><li>Practice project selected<time>09:14:29 / 08 TASKS</time></li><li>JavaScript challenge queued<time>09:15:03 / PENDING</time></li></ul><button class="action" id="semanticToggle" type="button">Highlight learning sections</button></section>
+                        <section class="panel"><div class="case-id">INSTRUCTOR REMINDER</div><h3>Keep practicing</h3><p>Do not worry about making mistakes. Read your errors, search for reliable explanations, and try again until you understand why the solution works.</p></section>
+                    </aside>
+                </div>
+                <section class="panel assistant-panel" id="assistant">
+                    <div class="panel-heading"><div><div class="case-id">CODING GUIDE / INTERACTIVE SUPPORT</div><h2>Ask the learning assistant</h2></div><div class="status-line"><span class="dot"></span> READY</div></div>
+                    <p class="assistant-intro">I can guide you around this coding website, explain the learning map, and suggest your next practice step. Ask a question, then continue with a follow-up whenever you need more help.</p>
+                    <div class="assistant-messages" id="assistantMessages" aria-live="polite"><p class="assistant-message"><strong>Guide:</strong> Welcome. What would you like to learn or find on this site?</p></div>
+                    <div class="quick-questions" aria-label="Suggested questions"><button class="quick-question" type="button" data-question="How do I start learning coding?">How do I start?</button><button class="quick-question" type="button" data-question="What is this website about?">What is this site?</button><button class="quick-question" type="button" data-question="Where can I make a request?">Make a request</button></div>
+                    <form class="assistant-form" id="assistantForm"><input id="assistantInput" type="text" placeholder="Ask a coding or website question..." aria-label="Ask the learning assistant" required><button class="action" type="submit">Ask guide</button></form>
+                </section>
+            </main>
+            <footer><span>Codex // CODING EDUCATION SIMULATION</span><span>&copy; 2026 | ITZ~COSMOS</span></footer>
+        </div>
+        <aside class="profile-sidebar is-collapsed" id="profileSidebar">
+            <button class="sidebar-options-toggle" id="sidebarToggle" type="button" aria-label="Open profile options" aria-expanded="false">
+                <span class="dot-menu" aria-hidden="true"><span></span><span></span><span></span></span>
+            </button>
+            <div class="sidebar-panel">
+                <div class="sidebar-card profile-summary">
+                    <div class="sidebar-avatar" id="sidebarAvatar">G</div>
+                    <div>
+                        <p class="sidebar-label">Logged in as</p>
+                        <h3 id="sidebarName">Guest</h3>
+                    </div>
+                </div>
+                <div class="sidebar-card">
+                    <h4 class="sidebar-heading">Activity schedule</h4>
+                    <ul class="sidebar-list">
+                        <li><time>09:00</time><div><strong>HTML review</strong><span>Warm up</span></div></li>
+                        <li><time>11:00</time><div><strong>CSS styling</strong><span>Layouts</span></div></li>
+                        <li><time>13:30</time><div><strong>JavaScript</strong><span>Logic practice</span></div></li>
+                        <li><time>15:00</time><div><strong>Project build</strong><span>Practice time</span></div></li>
+                    </ul>
+                </div>
+                <div class="sidebar-card">
+                    <h4 class="sidebar-heading">Profile</h4>
+                    <div class="mini-stat">
+                        <div><strong>94%</strong><span>Progress</span></div>
+                        <div><strong>12</strong><span>Tasks</span></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+    <div class="profile-modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+        <section class="profile-card">
+            <button class="profile-close" id="profileClose" type="button" aria-label="Close profile window">&times;</button>
+            <div class="eyebrow">Identity file / local access</div>
+            <h2 id="profileTitle">Sign in to your profile</h2>
+            <p id="profileDescription">Create a personal learning profile or sign in to continue your study session on this device.</p>
+            <form class="profile-form" id="profileForm">
+                <label for="profileUsername">Username</label>
+                <input id="profileUsername" type="text" autocomplete="username" minlength="2" required>
+                <label for="profilePassword">Password</label>
+                <input id="profilePassword" type="password" autocomplete="current-password" minlength="4" required>
+                <label class="profile-photo-input" for="profilePhoto">Profile photo <small>Optional. Choose an image from this device.</small></label>
+                <input id="profilePhoto" type="file" accept="image/*">
+                <p class="profile-message" id="profileMessage" aria-live="polite"></p>
+                <button class="action" id="profileSubmit" type="submit">Sign in</button>
+            </form>
+            <button class="profile-switch" id="profileSwitch" type="button">Need an account? Create one</button>
+        </section>
+    </div>
+    <script src="hilidaywork.js"></script>
+    <script>
+        const sparkleLayer = document.createElement('div');
+        sparkleLayer.className = 'spark-layer';
+        document.body.appendChild(sparkleLayer);
+
+        for (let i = 0; i < 16; i++) {
+            const spark = document.createElement('span');
+            spark.className = 'spark';
+            spark.style.left = `${Math.random() * 100}%`;
+            spark.style.top = `${Math.random() * 100}%`;
+            spark.style.animationDelay = `${(Math.random() * 2.5).toFixed(2)}s`;
+            spark.style.opacity = `${(Math.random() * 0.8 + 0.2).toFixed(2)}`;
+            sparkleLayer.appendChild(spark);
+        }
+
+        document.querySelectorAll('.action, .quick-question, .profile-button, .metric, .panel, .project, .stage').forEach(function (element) {
+            element.addEventListener('mouseenter', function () {
+                element.style.filter = 'drop-shadow(0 0 12px rgba(214, 90, 58, 0.22))';
+            });
+            element.addEventListener('mouseleave', function () {
+                element.style.filter = 'none';
+            });
+        });
+    </script>
+</body>
+</html>

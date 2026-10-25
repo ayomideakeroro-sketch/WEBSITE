@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Federal Case Operations | Classwork Lab</title>
+    <style>
+        :root {
+            --ink: #172126;
+            --navy: #102b3a;
+            --navy-2: #163a4b;
+            --paper: #f3f1eb;
+            --panel: #fffdf9;
+            --panel-alt: #edf1ee;
+            --line: #d3d8d3;
+            --signal: #d65a3a;
+            --signal-soft: #f5d0c6;
+            --green: #3d8066;
+            --green-soft: #dfece7;
+            --muted: #667178;
+            --gold: #f0ca78;
+            --shadow: rgba(16, 43, 58, 0.12);
+            --shadow-strong: rgba(16, 43, 58, 0.22);
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { margin: 0; color: var(--ink); background: linear-gradient(180deg, var(--paper) 0%, #f8f6f2 100%); font-family: "Trebuchet MS", Verdana, sans-serif; }
+        body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .22; background-image: radial-gradient(#a7b0ab .8px, transparent .8px); background-size: 18px 18px; }
+        header { color: white; background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%); border-bottom: 5px solid var(--signal); padding: 22px 5vw 18px; position: relative; z-index: 1; box-shadow: 0 10px 30px rgba(16, 43, 58, 0.12); }
+        .masthead, nav, main, footer { max-width: 1240px; margin: auto; }
+        .masthead { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+        .agency-mark { display: flex; align-items: center; gap: 14px; letter-spacing: .08em; }
+        .seal { width: 50px; height: 50px; border: 2px solid var(--gold); border-radius: 50%; display: grid; place-items: center; color: var(--gold); font-size: 12px; font-weight: bold; box-shadow: 0 0 0 4px rgba(217,188,112,0.12); }
+        .agency-mark strong { display: block; font-size: 19px; }
+        .agency-mark small { color: #b7c6c8; letter-spacing: .16em; }
+        .classification, .case-id { color: var(--gold); font: bold 11px Consolas, monospace; letter-spacing: .15em; }
+        nav { display: flex; align-items: center; gap: 24px; padding: 16px 5vw; position: relative; z-index: 1; }
+        nav a { color: var(--navy); text-decoration: none; font-size: 13px; font-weight: bold; letter-spacing: .08em; text-transform: uppercase; transition: color .2s ease; }
+        nav a:hover, nav a.active { color: var(--signal); }
+        .nav-status { margin-left: auto; color: var(--green); font: bold 12px Consolas, monospace; }
+        .dot { display: inline-block; width: 9px; height: 9px; margin-right: 5px; background: var(--green); border-radius: 50%; box-shadow: 0 0 0 5px rgba(61, 128, 102, 0.12); }
+        main { padding: 28px 5vw 56px; position: relative; z-index: 1; }
+        .intro { display: grid; grid-template-columns: 1.4fr .8fr; gap: 28px; border-bottom: 1px solid var(--line); margin-bottom: 25px; padding-bottom: 25px; }
+        .eyebrow { color: var(--signal); font: bold 12px Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }
+        h1, h2, h3 { font-family: Georgia, serif; }
+        h1 { font-size: clamp(38px, 6vw, 70px); line-height: .98; margin: 12px 0 16px; }
+        .animated-title { display: inline-block; }
+        .animated-word {
+            display: inline-block;
+            animation: colorShift 2.8s ease-in-out infinite alternate, floatWord 2.2s ease-in-out infinite alternate;
+            text-shadow: 0 0 12px rgba(214, 90, 58, 0.18);
+        }
+        .word-1 { animation-delay: 0s; }
+        .word-2 { animation-delay: 0.25s; }
+        .word-3 { animation-delay: 0.5s; }
+        .word-4 { animation-delay: 0.75s; }
+        .word-5 { animation-delay: 1s; }
+        @keyframes colorShift {
+            0% { color: #1b5e8c; }
+            25% { color: #d65a3a; }
+            50% { color: #3d8066; }
+            75% { color: #d9bc70; }
+            100% { color: #102b3a; }
+        }
+        @keyframes floatWord {
+            0% { transform: translateY(0) rotate(0deg) scale(1); }
+            50% { transform: translateY(-10px) rotate(1.5deg) scale(1.04); }
+            100% { transform: translateY(8px) rotate(-1.5deg) scale(0.98); }
+        }
+        h2 { margin: 0; font-size: 27px; }
+        h3 { margin: 0 0 8px; font-size: 20px; }
+        .intro p, .stage p, .project p { color: var(--muted); line-height: 1.6; }
+        .brief-box { background: linear-gradient(135deg, var(--navy) 0%, #183d4d 100%); border-left: 7px solid var(--signal); color: white; padding: 23px; box-shadow: 12px 12px 0 rgba(16, 43, 58, 0.08); border-radius: 0 12px 12px 0; }
+        .brief-box p { color: #d7e0df; }
+        .progress-panel, .stage, .project { background: var(--panel); border: 1px solid var(--line); box-shadow: 0 10px 24px var(--shadow); }
+        .progress-panel { padding: 20px; margin-bottom: 24px; border-radius: 14px; }
+        .progress-heading { display: flex; justify-content: space-between; gap: 15px; margin-bottom: 10px; }
+        .progress-heading strong { color: var(--signal); font: bold 14px Consolas, monospace; }
+        .progress-track { height: 12px; background: #dce2dc; overflow: hidden; border-radius: 999px; }
+        .progress-fill { width: 0; height: 100%; background: linear-gradient(90deg, var(--green) 0%, #6ea784 100%); transition: width .35s ease; }
+        .game-panel { background: linear-gradient(135deg, var(--navy) 0%, #193d4c 100%); color: white; border: 1px solid var(--navy); padding: 24px; margin-bottom: 24px; border-radius: 18px; box-shadow: 0 18px 28px rgba(16, 43, 58, 0.14); }
+        .game-heading { display: flex; align-items: start; justify-content: space-between; gap: 20px; }
+        .game-heading h2 { color: white; margin-top: 6px; }
+        .game-stats { display: flex; gap: 14px; color: var(--gold); font: bold 12px Consolas, monospace; text-align: right; white-space: nowrap; }
+        .game-stats strong { display: block; color: white; font: bold 24px Georgia, serif; margin-top: 4px; }
+        .challenge { border: 1px solid #49616a; margin-top: 18px; padding: 18px; border-radius: 12px; background: rgba(255,255,255,0.02); }
+        .challenge-question { color: #f2f0e9; font: bold 18px Georgia, serif; margin: 0 0 15px; }
+        .answer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .answer { background: #f2f0e9; border: 2px solid transparent; color: var(--ink); cursor: pointer; font: 13px Consolas, monospace; min-height: 48px; padding: 10px; text-align: left; border-radius: 8px; transition: transform .15s ease, border-color .15s ease; }
+        .answer:hover { border-color: var(--gold); transform: translateY(-1px); }
+        .answer.correct { background: #b8d6c4; border-color: var(--green); }
+        .answer.wrong { background: #f2c2b5; border-color: var(--signal); }
+        .game-feedback { color: var(--gold); font-size: 13px; line-height: 1.5; min-height: 20px; }
+        .next-challenge { background: linear-gradient(135deg, var(--signal) 0%, #c84d32 100%); border: 0; color: white; cursor: pointer; font-weight: bold; letter-spacing: .07em; padding: 12px 16px; text-transform: uppercase; border-radius: 10px; transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+        .next-challenge:hover { background: linear-gradient(135deg, var(--navy) 0%, #183d4d 100%); transform: translateY(-1px); box-shadow: 0 10px 18px rgba(16, 43, 58, 0.15); }
+        .workflow { display: grid; gap: 14px; }
+        .stage { display: grid; grid-template-columns: 68px 1fr auto; align-items: center; gap: 18px; padding: 20px; border-radius: 16px; transition: transform .25s ease, box-shadow .25s ease; }
+        .stage:hover { transform: translateY(-2px); box-shadow: 0 16px 28px var(--shadow-strong); }
+        .stage-number { width: 48px; height: 48px; display: grid; place-items: center; background: linear-gradient(135deg, var(--navy) 0%, #1b4b5f 100%); color: var(--gold); font: bold 18px Georgia, serif; border-radius: 10px; }
+        .stage h2 { font-size: 22px; }
+        .stage p { margin: 7px 0 0; font-size: 14px; }
+        .stage label { display: flex; align-items: center; gap: 8px; color: var(--green); font: bold 11px Consolas, monospace; white-space: nowrap; }
+        .stage input { width: 19px; height: 19px; accent-color: var(--green); }
+        .projects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 25px; }
+        .project { padding: 20px; border-top: 4px solid var(--signal); border-radius: 14px; transition: transform .25s ease, box-shadow .25s ease; }
+        .project:hover { transform: translateY(-2px); box-shadow: 0 16px 28px var(--shadow-strong); }
+        .project .case-id { color: var(--signal); }
+        .project p { font-size: 13px; }
+        .project ul { padding-left: 18px; font-size: 13px; line-height: 1.7; }
+        .completion { display: none; background: linear-gradient(135deg, var(--green) 0%, #4d8f73 100%); color: white; margin-top: 22px; padding: 18px; border-radius: 12px; }
+        .completion.visible { display: block; }
+        footer { border-top: 1px solid var(--line); color: var(--muted); display: flex; font-size: 12px; gap: 12px; justify-content: space-between; padding: 18px 5vw; position: relative; z-index: 1; }
+        @media (max-width: 760px) { .masthead, nav, footer { align-items: flex-start; flex-wrap: wrap; } .classification, .nav-status { margin-left: 0; } nav { gap: 13px; } .intro { grid-template-columns: 1fr; } .stage { grid-template-columns: 48px 1fr; } .stage label { grid-column: 2; } .projects { grid-template-columns: 1fr; } }
+        @media (max-width: 520px) { .game-heading { display: block; } .game-stats { margin-top: 15px; text-align: left; } .answer-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header><div class="masthead"><div class="agency-mark"><span class="seal">HCJ</span><div><strong>HTML,CSS,JAVASCRIPT</strong><small>BUILD STRONG FOUNDATION ON CODING</small></div></div><div class="classification">TRAINING FILE // PROGRESSIVE WORKFLOW</div></div></header>
+    <nav aria-label="Primary navigation"><a href="holidaywork.html">Briefing</a><a class="active" href="#workflow">Classwork Lab</a><a href="holidaywork(extra).html">Extra Desk</a><span class="nav-status"><span class="dot"></span> SYSTEM ONLINE</span></nav>
+    <main>
+        <section class="intro"><div><div class="eyebrow">New learner pathway / 03</div><h1 class="animated-title"><span class="animated-word word-1">Learn</span> <span class="animated-word word-2">by</span> <span class="animated-word word-3">doing.</span><br><span class="animated-word word-4">Advance</span> <span class="animated-word word-5">by</span> <span class="animated-word word-1">proof.</span></h1><p>Follow the workflow in order. Each assignment gives you one practical skill, and each project combines those skills into a working website.</p></div><div class="brief-box"><div class="eyebrow">Field instruction</div><p>Complete one stage, test your work, and record what you learned before moving forward. Progress is saved in this browser.</p></div></section>
+        <section class="progress-panel" aria-label="Workflow progress"><div class="progress-heading"><span class="case-id">LEARNER PROGRESS / CASE FILE SC-026</span><strong id="progressText">0 of 5 stages complete</strong></div><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div></section>
+        <section class="game-panel" id="codeSprint" aria-label="Coding game">
+            <div class="game-heading"><div><div class="eyebrow">Training simulation / rapid response</div><h2>Code Sprint</h2></div><div class="game-stats"><span>SCORE<strong id="gameScore">0</strong></span><span>STREAK<strong id="gameStreak">0</strong></span></div></div>
+            <div class="challenge"><p class="challenge-question" id="challengeQuestion">Loading challenge...</p><div class="answer-grid" id="answerGrid"></div><p class="game-feedback" id="gameFeedback" aria-live="polite"></p><button class="next-challenge" id="nextChallenge" type="button" hidden>Next challenge</button></div>
+        </section>
+        <section class="workflow" id="workflow" aria-label="Progressive coding workflow">
+            <div class="stage"><div class="stage-number">01</div><div><h2>Build the structure</h2><p>Create a page with headings, paragraphs, links, lists, images, and semantic HTML elements.</p></div><label><input class="stage-check" type="checkbox"> Complete</label></div>
+            <div class="stage"><div class="stage-number">02</div><div><h2>Style the interface</h2><p>Use CSS selectors, colors, spacing, borders, Flexbox, and responsive rules to improve the page.</p></div><label><input class="stage-check" type="checkbox"> Complete</label></div>
+            <div class="stage"><div class="stage-number">03</div><div><h2>Add interaction</h2><p>Use JavaScript variables, functions, events, and the DOM to make a button or form respond.</p></div><label><input class="stage-check" type="checkbox"> Complete</label></div>
+            <div class="stage"><div class="stage-number">04</div><div><h2>Debug and improve</h2><p>Test the page, read error messages, fix one issue at a time, and check it on a phone-sized screen.</p></div><label><input class="stage-check" type="checkbox"> Complete</label></div>
+            <div class="stage"><div class="stage-number">05</div><div><h2>Publish your project</h2><p>Explain what your project does, show the code, and write down the next feature you want to add.</p></div><label><input class="stage-check" type="checkbox"> Complete</label></div>
+        </section>
+        <section class="projects"><article class="project"><div class="case-id">PROJECT 01 / STARTER</div><h3>Personal profile</h3><p>Build a one-page profile that introduces you and your interests.</p><ul><li>HTML structure</li><li>CSS card layout</li><li>Navigation link</li></ul></article><article class="project"><div class="case-id">PROJECT 02 / PRACTICE</div><h3>Study tracker</h3><p>Create a checklist that records completed learning tasks.</p><ul><li>Form controls</li><li>JavaScript events</li><li>Progress feedback</li></ul></article><article class="project"><div class="case-id">PROJECT 03 / CAPSTONE</div><h3>Learning hub</h3><p>Combine your skills into a useful website for another learner.</p><ul><li>Responsive layout</li><li>Accessible content</li><li>Interactive assistant</li></ul></article></section>
+        <div class="completion" id="completion"><strong>WORKFLOW COMPLETE:</strong> You have finished the core pathway. Choose a project above and keep building.</div>
+    </main>
+    <footer><span>HCJ // BUILD STRONG FOUNDATION ON CODING</span><span>&copy; 2026 | ITZ~COSMOS</span></footer>
+    <script>
+        const challenges = [
+            { question: "Which language creates the structure of a web page?", answers: ["HTML", "CSS", "JavaScript", "Python"], correct: "HTML" },
+            { question: "Which CSS property changes the background color?", answers: ["font-size", "background-color", "display", "padding"], correct: "background-color" },
+            { question: "Which JavaScript keyword creates a changeable variable?", answers: ["const", "let", "style", "class"], correct: "let" },
+            { question: "What should you do first when your code has an error?", answers: ["Delete the project", "Ignore it", "Read the error message", "Refresh forever"], correct: "Read the error message" },
+            { question: "Which tool repeats an instruction several times?", answers: ["A loop", "A color", "A heading", "A link"], correct: "A loop" }
+        ];
+        let challengeIndex = 0;
+        let gameScore = Number(localStorage.getItem("codeSprintScore") || 0);
+        let gameStreak = 0;
+        let challengeAnswered = false;
+        const challengeQuestion = document.querySelector("#challengeQuestion");
+        const answerGrid = document.querySelector("#answerGrid");
+        const gameFeedback = document.querySelector("#gameFeedback");
+        const nextChallenge = document.querySelector("#nextChallenge");
+        const gameScoreText = document.querySelector("#gameScore");
+        const gameStreakText = document.querySelector("#gameStreak");
+
+        function showChallenge() {
+            const challenge = challenges[challengeIndex];
+            challengeQuestion.textContent = challenge.question;
+            answerGrid.innerHTML = "";
+            gameFeedback.textContent = "Choose an answer to earn points.";
+            nextChallenge.hidden = true;
+            challengeAnswered = false;
+
+            challenge.answers.forEach(function (answer) {
+                const answerButton = document.createElement("button");
+                answerButton.className = "answer";
+                answerButton.type = "button";
+                answerButton.textContent = answer;
+                answerButton.addEventListener("click", function () { checkAnswer(answerButton, answer, challenge.correct); });
+                answerGrid.appendChild(answerButton);
+            });
+        }
+
+        function checkAnswer(answerButton, answer, correctAnswer) {
+            if (challengeAnswered) {
+                return;
+            }
+            challengeAnswered = true;
+            if (answer === correctAnswer) {
+                answerButton.classList.add("correct");
+                gameStreak += 1;
+                gameScore += 10 + (gameStreak * 2);
+                gameFeedback.textContent = `Correct. Streak bonus active: +${10 + (gameStreak * 2)} points.`;
+            } else {
+                answerButton.classList.add("wrong");
+                gameStreak = 0;
+                gameFeedback.textContent = `Not quite. The correct answer is ${correctAnswer}. Keep going.`;
+                Array.from(answerGrid.children).find(function (button) { return button.textContent === correctAnswer; }).classList.add("correct");
+            }
+            gameScoreText.textContent = gameScore;
+            gameStreakText.textContent = gameStreak;
+            localStorage.setItem("codeSprintScore", gameScore);
+            nextChallenge.hidden = false;
+        }
+
+        nextChallenge.addEventListener("click", function () {
+            challengeIndex = (challengeIndex + 1) % challenges.length;
+            showChallenge();
+        });
+        showChallenge();
+
+        const checks = document.querySelectorAll(".stage-check");
+        const progressFill = document.querySelector("#progressFill");
+        const progressText = document.querySelector("#progressText");
+        const completion = document.querySelector("#completion");
+        const savedProgress = JSON.parse(localStorage.getItem("codingWorkflowProgress") || "[]");
+
+        checks.forEach(function (check, index) {
+            check.checked = savedProgress[index] === true;
+            check.addEventListener("change", updateProgress);
+        });
+
+        function updateProgress() {
+            const completed = Array.from(checks).filter(function (check) { return check.checked; }).length;
+            const progress = Math.round((completed / checks.length) * 100);
+            progressFill.style.width = `${progress}%`;
+            progressText.textContent = `${completed} of ${checks.length} stages complete`;
+            completion.classList.toggle("visible", completed === checks.length);
+            localStorage.setItem("codingWorkflowProgress", JSON.stringify(Array.from(checks).map(function (check) { return check.checked; })));
+        }
+
+        updateProgress();
+    </script>
+</body>
+</html>
